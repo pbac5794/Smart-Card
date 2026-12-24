@@ -32,16 +32,24 @@ function nowTimeString(): string {
 
 function decodeInstructionName(cmdBytes: Uint8Array): string {
   if (cmdBytes.length < 2) return 'UNKNOWN APDU';
+  const cla = cmdBytes[0];
   const ins = cmdBytes[1];
+  if (cla === 0xff && ins === 0xca) {
+    return 'GET STATIC UID (FF CA)';
+  }
   switch (ins) {
     case 0xa4:
       return 'SELECT AID (00 A4)';
     case 0xca:
       return 'GET DATA / PUBLIC KEY (00 CA)';
+    case 0xcb:
+      return 'GET DATA PIV CERT (00 CB)';
     case 0x20:
       return 'VERIFY PIN (00 20)';
     case 0x2c:
       return 'UNBLOCK PIN (00 2C)';
+    case 0x87:
+      return `GENERAL AUTHENTICATE (00 87 11 ${cmdBytes[3]?.toString(16).padStart(2, '0').toUpperCase() ?? '9E'})`;
     case 0x88:
       return 'INTERNAL AUTHENTICATE / CDA (00 88)';
     case 0xb0:

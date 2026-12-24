@@ -7,12 +7,21 @@ import {
   randomHex,
   uint16ToBytesBE,
 } from '../utils/hex';
+import {
+  p1363ToDer,
+  parsePivGeneralAuthCommand,
+  wrapPivGeneralAuthResponse,
+} from '../utils/der';
 import type { ChipDebugSnapshot } from './types';
 
 interface EepromMemory {
   privateKey: CryptoKey | null;
   publicKey: CryptoKey | null;
   publicKeyHex: string | null;
+  authPrivateKey9A: CryptoKey | null;
+  authPublicKey9A: CryptoKey | null;
+  authPublicKey9AHex: string | null;
+  uidHex: string;
   pin: string;
   puk: string;
   retryCounter: number;
@@ -54,6 +63,10 @@ export class SmartCardChip {
     privateKey: null,
     publicKey: null,
     publicKeyHex: null,
+    authPrivateKey9A: null,
+    authPublicKey9A: null,
+    authPublicKey9AHex: null,
+    uidHex: '04A29B11C05580',
     pin: DEFAULT_PIN,
     puk: DEFAULT_PUK,
     retryCounter: MAX_PIN_RETRIES,
@@ -80,7 +93,17 @@ export class SmartCardChip {
    * Generates a real non-extractable ECDSA P-256 key pair inside the chip EEPROM.
    */
   async personalize(): Promise<void> {
-    const keyPair = await globalThis.crypto.subtle.generateKey(
+    // Key 9E (PKI-CAK: Card Authentication Key — NO PIN required)
+    const keyPair9E = await globalThis.crypto.subtle.generateKey(
+      {
+        name: 'ECDSA',
+        namedCurve: 'P-256',
+      },
+      false, // privateKey is strictly non-extractable
+      ['sign', 'verify']
+    );
+    // Key 9A (PKI-AUTH: PIV Authentication Key — REQUIRES PIN in RAM)
+    const keyPair9A = await globalThis.crypto.subtle.generateKey(
       {
         name: 'ECDSA',
         namedCurve: 'P-256',
@@ -89,20 +112,26 @@ export class SmartCardChip {
       ['sign', 'verify']
     );
 
-    const rawPublicKey = await globalThis.crypto.subtle.exportKey('raw', keyPair.publicKey);
-    const publicKeyHex = bytesToHex(new Uint8Array(rawPublicKey));
+    const rawPub9E = await globalThis.crypto.subtle.exportKey('raw', keyPair9E.publicKey);
+    const rawPub9A = await globalThis.crypto.subtle.exportKey('raw', keyPair9A.publicKey);
+    const publicKeyHex = bytesToHex(new Uint8Array(rawPub9E));
+    const authPublicKey9AHex = bytesToHex(new Uint8Array(rawPub9A));
 
     this.#eeprom = {
-      privateKey: keyPair.privateKey,
-      publicKey: keyPair.publicKey,
+      privateKey: keyPair9E.privateKey,
+      publicKey: keyPair9E.publicKey,
       publicKeyHex,
+      authPrivateKey9A: keyPair9A.privateKey,
+      authPublicKey9A: keyPair9A.publicKey,
+      authPublicKey9AHex,
+      uidHex: '04A29B11C05580',
       pin: DEFAULT_PIN,
       puk: DEFAULT_PUK,
       retryCounter: MAX_PIN_RETRIES,
       isBlocked: false,
       atc: 0,
       antiTearingTrace: [
-        'Cá thể hóa hoàn tất: Đã sinh cặp khóa ECDSA P-256 (privateKey.extractable = false).',
+        'Cá thể hóa hoàn tất: Đã sinh cặp khóa ECDSA P-256 9E (CAK) và 9A (PKI-AUTH) non-extractable.',
         'EEPROM khởi tạo: PIN="1234", PUK="12345678", Retry=3, ATC=0.',
       ],
     };
@@ -158,6 +187,11 @@ export class SmartCardChip {
     const p1 = bytes[2];
     const p2 = bytes[3];
 
+    // Support PC/SC contactless static UID read: FF CA 00 00 00
+    if (cla === 0xff && ins === 0xca && p1 === 0x00 && p2 === 0x00) {
+      return `${formatHex(this.#eeprom.uidHex)} 90 00`;
+    }
+
     if (cla !== 0x00) {
       return '6E 00'; // CLA not supported
     }
@@ -167,10 +201,14 @@ export class SmartCardChip {
         return this.#handleSelectAid(bytes, p1, p2);
       case 0xca:
         return this.#handleGetData(p1, p2);
+      case 0xcb:
+        return this.#handleGetDataPivCert(bytes, p1, p2);
       case 0x20:
         return this.#handleVerifyPin(bytes, p1, p2);
       case 0x2c:
         return this.#handleUnblockPin(bytes, p1, p2);
+      case 0x87:
+        return this.#handleGeneralAuthenticate(bytes, p1, p2);
       case 0x88:
         return this.#handleInternalAuthenticate(bytes, p1, p2);
       case 0xb0:
@@ -207,18 +245,91 @@ export class SmartCardChip {
   }
 
   #handleGetData(p1: number, p2: number): string {
-    // 00 CA 00 81 00 -> Read ICC ECDSA Public Key (non-secret)
-    if (p1 !== 0x00 || p2 !== 0x81) {
-      return '6A 88';
+    // 00 CA 00 00 00 -> Static UID (Slide 3 comparison)
+    if (p1 === 0x00 && p2 === 0x00) {
+      return `${formatHex(this.#eeprom.uidHex)} 90 00`;
     }
-    if (!this.#eeprom.publicKeyHex) {
-      return '6A 88'; // Reference data not found (card not personalized)
+    // 00 CA 00 81 00 or 00 CA 00 9E 00 -> Read ICC ECDSA Public Key 9E (CAK)
+    if (p1 === 0x00 && (p2 === 0x81 || p2 === 0x9e)) {
+      if (!this.#eeprom.publicKeyHex) return '6A 88';
+      return `${formatHex(this.#eeprom.publicKeyHex)} 90 00`;
     }
-    return `${formatHex(this.#eeprom.publicKeyHex)} 90 00`;
+    // 00 CA 00 9A 00 -> Read ICC ECDSA Public Key 9A (PKI-AUTH)
+    if (p1 === 0x00 && p2 === 0x9a) {
+      if (!this.#eeprom.authPublicKey9AHex) return '6A 88';
+      return `${formatHex(this.#eeprom.authPublicKey9AHex)} 90 00`;
+    }
+    return '6A 88';
+  }
+
+  #handleGetDataPivCert(bytes: Uint8Array, p1: number, p2: number): string {
+    // 00 CB 3F FF 05 5C 03 5F C1 [01=9E cert | 05=9A cert]
+    if (p1 !== 0x3f || p2 !== 0xff) return '6A 86';
+    if (bytes.length < 10) return '67 00';
+    const tag = bytes[9];
+    if (tag === 0x01) {
+      if (!this.#eeprom.publicKeyHex) return '6A 88';
+      return `${formatHex(this.#eeprom.publicKeyHex)} 90 00`;
+    }
+    if (tag === 0x05) {
+      if (!this.#eeprom.authPublicKey9AHex) return '6A 88';
+      return `${formatHex(this.#eeprom.authPublicKey9AHex)} 90 00`;
+    }
+    return '6A 88';
+  }
+
+  async #handleGeneralAuthenticate(
+    bytes: Uint8Array,
+    p1: number,
+    p2: number
+  ): Promise<string> {
+    // Exact NIST SP 800-73-5 / Slide 11:
+    // 00 87 11 [9E|9A] 26 | 7C 24 82 00 81 20 || h (32B) | 00
+    if (p1 !== 0x11 || (p2 !== 0x9e && p2 !== 0x9a)) {
+      return '6A 86';
+    }
+    const parsed = parsePivGeneralAuthCommand(bytes);
+    if (!parsed) {
+      return '67 00';
+    }
+    if (!this.#eeprom.privateKey || !this.#eeprom.authPrivateKey9A) {
+      return '69 85'; // Card not personalized
+    }
+
+    // Key policy difference (Slide 12 & FIPS 201-3):
+    // - 9E (PKI-CAK): NO PIN required!
+    // - 9A (PKI-AUTH): REQUIRES PIN verified in volatile RAM!
+    if (parsed.keyRef === '9A') {
+      if (this.#eeprom.isBlocked) {
+        return '69 83';
+      }
+      if (!this.#ram.isPinVerified) {
+        return '69 82';
+      }
+    }
+
+    const signingKey =
+      parsed.keyRef === '9A' ? this.#eeprom.authPrivateKey9A : this.#eeprom.privateKey;
+
+    this.#eeprom.atc = (this.#eeprom.atc + 1) & 0xffff;
+
+    const sigBuffer = await globalThis.crypto.subtle.sign(
+      {
+        name: 'ECDSA',
+        hash: { name: 'SHA-256' },
+      },
+      signingKey,
+      parsed.hash32
+    );
+
+    const rs64 = new Uint8Array(sigBuffer);
+    const derSig = p1363ToDer(rs64);
+    const tlvHex = wrapPivGeneralAuthResponse(derSig);
+    return `${tlvHex} 90 00`;
   }
 
   #handleVerifyPin(bytes: Uint8Array, p1: number, p2: number): string {
-    if (p1 !== 0x00 || p2 !== 0x00) {
+    if (p1 !== 0x00 || (p2 !== 0x00 && p2 !== 0x80)) {
       return '6A 86';
     }
     if (bytes.length < 5) {
@@ -286,7 +397,7 @@ export class SmartCardChip {
   }
 
   #handleUnblockPin(bytes: Uint8Array, p1: number, p2: number): string {
-    if (p1 !== 0x00 || p2 !== 0x00) {
+    if (p1 !== 0x00 || (p2 !== 0x00 && p2 !== 0x80)) {
       return '6A 86';
     }
     if (bytes.length < 5) {
