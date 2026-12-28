@@ -28,11 +28,11 @@ interface TopMechanismBarProps {
   onToggleTheme: () => void;
 }
 
-const MECHANISM_TABS: Array<{ id: MechanismId; label: string; sub: string }> = [
-  { id: 'PIV', label: '① PIV 9E / 9A', sub: 'Chữ ký số' },
-  { id: 'EMV', label: '② EMV Trực tuyến', sub: 'ARQC/ARPC' },
-  { id: 'AKA', label: '③ UMTS AKA', sub: 'MAC & SQN' },
-  { id: 'MIFARE', label: '④ Vé MIFARE EV1', sub: 'Thẻ nhớ' },
+const MECHANISM_TABS: Array<{ id: MechanismId; label: string }> = [
+  { id: 'PIV', label: 'PIV 9E/9A' },
+  { id: 'EMV', label: 'EMV' },
+  { id: 'AKA', label: 'UMTS AKA' },
+  { id: 'MIFARE', label: 'MIFARE EV1' },
 ];
 
 export function TopMechanismBar({
@@ -56,14 +56,28 @@ export function TopMechanismBar({
   return (
     <header className="top-nav">
       <div className="brand-block">
-        <div className="brand-chip-mark" aria-hidden="true" />
-        <div className="brand-text">
-          <h1>Mô phỏng Thẻ Thông Minh</h1>
-          <span>ECDSA P-256 · APDU · PIV / EMV / AKA / MIFARE</span>
+        <div className="brand-chip-mark" aria-hidden="true">
+          <svg width="32" height="24" viewBox="0 0 38 29">
+            <rect
+              x="1"
+              y="1"
+              width="36"
+              height="27"
+              rx="5"
+              fill="#C68E2E"
+              stroke="#F7DC9C"
+              strokeWidth="1.4"
+            />
+            <line x1="13" y1="1" x2="13" y2="28" stroke="#7A4F0E" strokeWidth="1.1" />
+            <line x1="25" y1="1" x2="25" y2="28" stroke="#7A4F0E" strokeWidth="1.1" />
+            <line x1="1" y1="10" x2="37" y2="10" stroke="#7A4F0E" strokeWidth="1.1" />
+            <line x1="1" y1="19" x2="37" y2="19" stroke="#7A4F0E" strokeWidth="1.1" />
+          </svg>
         </div>
+        <h1>Smart Card</h1>
       </div>
 
-      <nav className="mechanism-tabs" aria-label="Chọn cơ chế thẻ thông minh">
+      <nav className="mechanism-tabs" aria-label="Cơ chế thẻ thông minh">
         {MECHANISM_TABS.map((tab) => (
           <button
             key={tab.id}
@@ -72,8 +86,7 @@ export function TopMechanismBar({
             data-testid={`tab-mode-${tab.id}`}
             onClick={() => onSelectMechanism(tab.id)}
           >
-            <strong>{tab.label}</strong>
-            <small>{tab.sub}</small>
+            {tab.label}
           </button>
         ))}
       </nav>
@@ -84,9 +97,8 @@ export function TopMechanismBar({
           className="tool-btn"
           data-testid="btn-toggle-pacing"
           onClick={onTogglePacing}
-          title="Chuyển giữa chạy tự động và bấm từng bước theo lời thoại"
         >
-          {pacingMode === 'AUTO' ? <Play size={13} /> : <Pause size={13} />}
+          {pacingMode === 'AUTO' ? <Play size={15} /> : <Pause size={15} />}
           <span>{pacingMode === 'AUTO' ? 'Tự động' : 'Từng bước'}</span>
         </button>
 
@@ -100,7 +112,7 @@ export function TopMechanismBar({
             <span>
               Bước tiếp ({stepProgress.current}/{stepProgress.total})
             </span>
-            <ArrowRight size={13} />
+            <ArrowRight size={15} />
           </button>
         )}
 
@@ -110,7 +122,7 @@ export function TopMechanismBar({
           data-testid="btn-toggle-hex-log"
           onClick={onToggleApduDrawer}
         >
-          <Terminal size={13} />
+          <Terminal size={15} />
           <span>APDU ({apduCount})</span>
         </button>
 
@@ -120,8 +132,8 @@ export function TopMechanismBar({
           data-testid="btn-open-compare-drawer"
           onClick={onToggleCompareDrawer}
         >
-          <Columns2 size={13} />
-          <span>Bảng So sánh</span>
+          <Columns2 size={15} />
+          <span>So sánh</span>
         </button>
 
         <button
@@ -129,10 +141,9 @@ export function TopMechanismBar({
           className="tool-btn icon-only"
           data-testid="btn-toggle-theme"
           onClick={onToggleTheme}
-          aria-label={theme === 'light' ? 'Chuyển sang nền tối' : 'Chuyển sang nền sáng'}
-          title={theme === 'light' ? 'Nền tối (Slide 1/22)' : 'Nền sáng (Đồng bộ Slide)'}
+          aria-label={theme === 'light' ? 'Nền tối' : 'Nền sáng'}
         >
-          {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+          {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
         </button>
       </div>
     </header>

@@ -166,7 +166,7 @@ export class UmtsAkaEngine {
             detail: 'Không sinh RES, CK hay IK.',
           },
         },
-        summaryNote: 'Slide 15: MAC đúng chứng minh nguồn mạng nhà; lỗi MAC là dừng ngay.',
+        summaryNote: 'Lỗi MAC ở bước kiểm tra đầu tiên.',
       };
     }
 
@@ -221,11 +221,10 @@ export class UmtsAkaEngine {
             tone: 'err',
             badge: 'YÊU CẦU RESYNC',
             headline: 'Chưa chấp nhận lượt xác thực',
-            detail: 'Phân biệt rõ lỗi đồng bộ với lỗi MAC (Slide 15).',
+            detail: 'Lỗi đồng bộ SQN (khác lỗi MAC).',
           },
         },
-        summaryNote:
-          'Slide 15: Chỉ kiểm tra MAC thì kẻ tấn công phát lại được AUTN cũ!',
+        summaryNote: 'MAC đạt nhưng SQN ngoài cửa sổ chấp nhận.',
       };
     }
 
@@ -292,7 +291,7 @@ export class UmtsAkaEngine {
           tone: 'ok',
           badge: 'KẾT NỐI AN TOÀN',
           headline: 'Mạng phục vụ tin thuê bao',
-          detail: 'Không lộ khóa K; lưu ý AUTN do mạng nhà tạo (Slide 14).',
+          detail: 'Không lộ khóa K cho mạng phục vụ.',
         },
       },
       summaryNote:

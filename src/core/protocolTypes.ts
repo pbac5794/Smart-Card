@@ -61,20 +61,20 @@ export interface SimulationRunResult {
 export const IDLE_VERDICT: ThreeLayerVerdict = {
   apdu: {
     tone: 'neutral',
-    badge: 'CHỜ LỆNH',
-    headline: 'Chưa truyền APDU',
-    detail: 'Chọn kịch bản hoặc bấm Chạy kiểm tra',
+    badge: '—',
+    headline: 'Sẵn sàng',
+    detail: 'Chưa có gói APDU',
   },
   crypto: {
     tone: 'neutral',
-    badge: 'CHỜ KIỂM TRA',
-    headline: 'Chưa có bằng chứng',
-    detail: 'Tách biệt hoàn toàn với mã 90 00',
+    badge: '—',
+    headline: 'Sẵn sàng',
+    detail: 'Chưa xác minh',
   },
   policy: {
     tone: 'neutral',
-    badge: 'CHỜ QUYẾT ĐỊNH',
-    headline: 'Chưa cấp phép',
-    detail: 'Xác thực thẻ ≠ Người dùng ≠ Quyền',
+    badge: '—',
+    headline: 'Sẵn sàng',
+    detail: 'Chưa quyết định',
   },
 };

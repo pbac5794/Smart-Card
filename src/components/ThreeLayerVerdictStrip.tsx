@@ -6,10 +6,10 @@ interface ThreeLayerVerdictStripProps {
 }
 
 function ToneIcon({ tone }: { tone: VerdictTileState['tone'] }) {
-  if (tone === 'ok') return <CheckCircle2 size={15} />;
-  if (tone === 'err') return <XCircle size={15} />;
-  if (tone === 'warn') return <AlertTriangle size={15} />;
-  return <Info size={15} />;
+  if (tone === 'ok') return <CheckCircle2 size={16} />;
+  if (tone === 'err') return <XCircle size={16} />;
+  if (tone === 'warn') return <AlertTriangle size={16} />;
+  return <Info size={16} />;
 }
 
 export function ThreeLayerVerdictStrip({ verdict }: ThreeLayerVerdictStripProps) {
@@ -18,16 +18,16 @@ export function ThreeLayerVerdictStrip({ verdict }: ThreeLayerVerdictStripProps)
     stepTitle: string;
     state: VerdictTileState;
   }> = [
-    { key: 'apdu', stepTitle: '① Giao tiếp & Lệnh APDU', state: verdict.apdu },
+    { key: 'apdu', stepTitle: '① Giao tiếp APDU', state: verdict.apdu },
     { key: 'crypto', stepTitle: '② Bằng chứng Mật mã', state: verdict.crypto },
-    { key: 'policy', stepTitle: '③ Người dùng & Cấp quyền', state: verdict.policy },
+    { key: 'policy', stepTitle: '③ Quyền & Chính sách', state: verdict.policy },
   ];
 
   return (
     <section
       className="verdict-strip"
       data-testid="verification-status"
-      aria-label="Kết luận tách biệt 3 tầng"
+      aria-label="Kết luận 3 tầng"
     >
       {tiles.map((tile) => (
         <div

@@ -12,7 +12,6 @@ import type { MechanismId } from '../core/protocolTypes';
 export interface PresetItem {
   id: string;
   label: string;
-  slideHint?: string;
   tone?: 'default' | 'danger' | 'warn';
 }
 
@@ -23,7 +22,6 @@ interface ScenarioPresetBarProps {
   onSelectPreset: (presetId: string) => void;
   onRunPrimary: () => void;
   isBusy: boolean;
-  // PIV hardware shortcuts
   isCardInserted: boolean;
   onPersonalize: () => void;
   onToggleCard: () => void;
@@ -49,9 +47,8 @@ export function ScenarioPresetBar({
   hasCapturedSig,
 }: ScenarioPresetBarProps) {
   return (
-    <div className="scenario-bar" role="toolbar" aria-label="Kịch bản nhanh theo Slide">
+    <div className="scenario-bar" role="toolbar" aria-label="Kịch bản">
       <div className="scenario-presets">
-        <span className="bar-label">Kịch bản:</span>
         {presets.map((p) => (
           <button
             key={p.id}
@@ -63,8 +60,7 @@ export function ScenarioPresetBar({
             disabled={isBusy}
             onClick={() => onSelectPreset(p.id)}
           >
-            <span>{p.label}</span>
-            {p.slideHint && <small>{p.slideHint}</small>}
+            {p.label}
           </button>
         ))}
       </div>
@@ -79,7 +75,7 @@ export function ScenarioPresetBar({
               disabled={isBusy}
               onClick={onPersonalize}
             >
-              <KeyRound size={13} />
+              <KeyRound size={15} />
               <span>Cá thể hóa</span>
             </button>
             <button
@@ -89,7 +85,7 @@ export function ScenarioPresetBar({
               disabled={isBusy}
               onClick={onToggleCard}
             >
-              {isCardInserted ? <Unplug size={13} /> : <PlugZap size={13} />}
+              {isCardInserted ? <Unplug size={15} /> : <PlugZap size={15} />}
               <span>{isCardInserted ? 'Rút thẻ' : 'Cắm thẻ'}</span>
             </button>
             <button
@@ -99,8 +95,8 @@ export function ScenarioPresetBar({
               disabled={isBusy || !isCardInserted}
               onClick={onAttackReadKey}
             >
-              <ShieldAlert size={13} />
-              <span>00 B0 (69 82)</span>
+              <ShieldAlert size={15} />
+              <span>00 B0</span>
             </button>
             <button
               type="button"
@@ -108,9 +104,9 @@ export function ScenarioPresetBar({
               data-testid="btn-attack-replay"
               disabled={isBusy || !isCardInserted}
               onClick={onAttackReplay}
-              title={hasCapturedSig ? 'Phát lại chữ ký vừa bắt' : 'Sẽ gửi chữ ký sai lệch'}
+              data-has-sig={hasCapturedSig ? 'true' : 'false'}
             >
-              <Repeat size={13} />
+              <Repeat size={15} />
               <span>Replay</span>
             </button>
             <button
@@ -120,8 +116,8 @@ export function ScenarioPresetBar({
               disabled={isBusy || !isCardInserted}
               onClick={onAttackRelay}
             >
-              <Radio size={13} />
-              <span>Relay NFC</span>
+              <Radio size={15} />
+              <span>Relay</span>
             </button>
           </>
         )}
@@ -133,10 +129,8 @@ export function ScenarioPresetBar({
           disabled={isBusy || (mechanism === 'PIV' && !isCardInserted)}
           onClick={onRunPrimary}
         >
-          <Play size={13} />
-          <span>
-            {mechanism === 'MIFARE' ? 'Quét cổng vé' : 'Chạy kiểm tra'}
-          </span>
+          <Play size={15} />
+          <span>{mechanism === 'MIFARE' ? 'Quét vé' : 'Chạy'}</span>
         </button>
       </div>
     </div>

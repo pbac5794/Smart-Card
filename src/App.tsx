@@ -25,32 +25,32 @@ import { ApduByteInspectorDrawer } from './components/ApduByteInspectorDrawer';
 import { ComparisonMatrixDrawer } from './components/ComparisonMatrixDrawer';
 
 const PIV_PRESETS: PresetItem[] = [
-  { id: 'piv-9e-ok', label: '9E chuẩn (Không PIN)', slideHint: 'S10' },
-  { id: 'piv-9a-pin', label: '9A · PKI-AUTH (Cần PIN)', slideHint: 'S12' },
-  { id: 'piv-no-acl', label: 'Đúng thẻ · Sai quyền', slideHint: 'S12', tone: 'warn' },
-  { id: 'piv-crl-18h', label: 'Thu hồi · Trễ cache 18h', slideHint: 'S8', tone: 'warn' },
-  { id: 'piv-uid', label: 'Đọc UID tĩnh', slideHint: 'S3', tone: 'danger' },
+  { id: 'piv-9e-ok', label: '9E chuẩn' },
+  { id: 'piv-9a-pin', label: '9A (PIN)' },
+  { id: 'piv-no-acl', label: 'Sai quyền', tone: 'warn' },
+  { id: 'piv-crl-18h', label: 'CRL trễ 18h', tone: 'warn' },
+  { id: 'piv-uid', label: 'UID tĩnh', tone: 'danger' },
 ];
 
 const EMV_PRESETS: PresetItem[] = [
-  { id: 'emv-ok', label: 'Chuẩn ARQC + ARPC', slideHint: 'S13' },
-  { id: 'emv-limit', label: 'ARQC đúng · Hết hạn mức', slideHint: 'S13', tone: 'warn' },
-  { id: 'emv-bypass', label: 'Lừa bước PIN (2010)', slideHint: 'S19', tone: 'danger' },
-  { id: 'emv-preplay', label: 'Pre-play RNG yếu', slideHint: 'S19', tone: 'danger' },
+  { id: 'emv-ok', label: 'ARQC + ARPC' },
+  { id: 'emv-limit', label: 'Hết hạn mức', tone: 'warn' },
+  { id: 'emv-bypass', label: 'Lừa PIN (2010)', tone: 'danger' },
+  { id: 'emv-preplay', label: 'Pre-play RNG yếu', tone: 'danger' },
 ];
 
 const AKA_PRESETS: PresetItem[] = [
-  { id: 'aka-103', label: 'SEQ = 103 (Chấp nhận)', slideHint: 'S15' },
-  { id: 'aka-100', label: 'SEQ = 100 (Lỗi đồng bộ)', slideHint: 'S15', tone: 'warn' },
-  { id: 'aka-120', label: 'SEQ = 120 (Vượt Δ=8)', slideHint: 'S15', tone: 'warn' },
-  { id: 'aka-badmac', label: 'Sai MAC (Dừng bước ①)', slideHint: 'S15', tone: 'danger' },
+  { id: 'aka-103', label: 'SEQ = 103' },
+  { id: 'aka-100', label: 'SEQ = 100', tone: 'warn' },
+  { id: 'aka-120', label: 'SEQ = 120', tone: 'warn' },
+  { id: 'aka-badmac', label: 'Sai MAC', tone: 'danger' },
 ];
 
 const MIFARE_PRESETS: PresetItem[] = [
-  { id: 'mf-issue', label: 'Phát hành vé mới', slideHint: 'S16' },
-  { id: 'mf-tap-ok', label: 'Quét cổng (Có PWD)', slideHint: 'S16' },
-  { id: 'mf-tap-nopwd', label: 'Ghi thiếu PWD (NAK)', slideHint: 'S16', tone: 'warn' },
-  { id: 'mf-cnt', label: 'Tăng Counter không PWD', slideHint: 'S16', tone: 'danger' },
+  { id: 'mf-issue', label: 'Phát hành vé' },
+  { id: 'mf-tap-ok', label: 'Quét có PWD' },
+  { id: 'mf-tap-nopwd', label: 'Thiếu PWD', tone: 'warn' },
+  { id: 'mf-cnt', label: 'Counter mở', tone: 'danger' },
 ];
 
 export function App() {
@@ -537,6 +537,7 @@ export function App() {
         chipSnapshot={chipSnapshot}
         runResult={runResult}
         visibleStepCount={visibleStepCount}
+        onSelectStepIndex={(idx) => setVisibleStepCount(idx)}
         pivKeyRef={pivKeyRef}
         onPivKeyRefChange={setPivKeyRef}
         pivCertState={pivCertState}

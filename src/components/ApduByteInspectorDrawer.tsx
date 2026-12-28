@@ -28,15 +28,12 @@ export function ApduByteInspectorDrawer({
       <aside
         className="overlay-drawer wide"
         onClick={(e) => e.stopPropagation()}
-        aria-label="Soi Byte APDU Slide 11 và Nhật ký Hex"
+        aria-label="APDU Inspector"
       >
         <div className="drawer-header">
           <div className="drawer-title">
-            <Terminal size={17} />
-            <div>
-              <h2>Soi Byte APDU (Khung 1 / Slide 11) &amp; Nhật ký Hex</h2>
-              <p>90 00 chỉ báo lệnh chạy xong — không thay cho bước Verify chữ ký</p>
-            </div>
+            <Terminal size={20} />
+            <h2>APDU Inspector (00 87 11)</h2>
           </div>
           <div className="drawer-header-actions">
             <button
@@ -45,16 +42,16 @@ export function ApduByteInspectorDrawer({
               data-testid="btn-clear-logs"
               onClick={onClearLogs}
             >
-              <Trash2 size={13} />
-              Xóa log
+              <Trash2 size={14} />
+              Xóa
             </button>
             <button
               type="button"
               className="tool-btn icon-only"
               onClick={onClose}
-              aria-label="Đóng ngăn soi byte APDU"
+              aria-label="Đóng"
             >
-              <X size={16} />
+              <X size={18} />
             </button>
           </div>
         </div>
@@ -62,7 +59,7 @@ export function ApduByteInspectorDrawer({
         <div className="drawer-body">
           {pivByteBreakdown && pivByteBreakdown.length > 0 && (
             <section className="drawer-section">
-              <h3>Giải nghĩa từng byte lệnh GENERAL AUTHENTICATE (00 87 11 9E/9A)</h3>
+              <h3>GENERAL AUTHENTICATE (00 87 11 9E/9A)</h3>
               {lastCmdHex && (
                 <div className="raw-apdu-bar">
                   <span>CMD:</span>
@@ -78,9 +75,9 @@ export function ApduByteInspectorDrawer({
               <table className="academic-table" data-testid="piv-byte-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 130 }}>Trường</th>
-                    <th style={{ width: 220 }}>Giá trị Hex</th>
-                    <th>Ý nghĩa (NIST SP 800-73-5)</th>
+                    <th style={{ width: 150 }}>Trường</th>
+                    <th style={{ width: 240 }}>Hex</th>
+                    <th>Giá trị</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -99,12 +96,10 @@ export function ApduByteInspectorDrawer({
           )}
 
           <section className="drawer-section">
-            <h3>Nhật ký gói tin APDU Hex thời gian thực ({logs.length})</h3>
+            <h3>Nhật ký Hex ({logs.length})</h3>
             <div className="apdu-log-container" data-testid="apdu-log">
               {logs.length === 0 ? (
-                <div className="apdu-empty">
-                  Chưa có gói tin APDU nào được truyền.
-                </div>
+                <div className="apdu-empty">—</div>
               ) : (
                 [...logs].reverse().map((entry) => {
                   const isTx = entry.direction === 'TERMINAL_TO_CARD';
@@ -123,7 +118,7 @@ export function ApduByteInspectorDrawer({
                           <strong>{entry.instructionName}</strong>
                           {entry.isMitmIntercepted && (
                             <span className="verdict-badge tone-warn">
-                              <AlertTriangle size={11} />
+                              <AlertTriangle size={12} />
                               MITM
                             </span>
                           )}

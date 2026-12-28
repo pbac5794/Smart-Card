@@ -90,7 +90,7 @@ export class MifareEv1Engine {
           detail: 'Cổng sẽ đọc trạng thái và đổi thành ĐÃ DÙNG.',
         },
       },
-      summaryNote: 'Slide 16: MIFARE Ultralight EV1 có 48/128 byte EEPROM chia trang 4 byte.',
+      summaryNote: 'EEPROM chia trang 4 byte.',
     };
   }
 
@@ -153,9 +153,9 @@ export class MifareEv1Engine {
         verdict: {
           apdu: { tone: 'err', badge: 'NAK (04)', headline: 'Mạch điều khiển chặn ghi', detail: 'Thiếu PWD_AUTH.' },
           crypto: { tone: 'warn', badge: 'MẬT KHẨU CỐ ĐỊNH', headline: 'Không phải bảo vệ mức cao', detail: 'Chỉ kiểm soát thao tác vùng nhớ.' },
-          policy: { tone: 'err', badge: 'TỪ CHỐI', headline: 'Không đổi được trạng thái vé', detail: 'Bật PWD_AUTH để ghi hợp lệ.' },
+          policy: { tone: 'err', badge: 'TỪ CHỐI', headline: 'Không đổi được trạng thái vé', detail: 'Thiếu xác thực PWD_AUTH.' },
         },
-        summaryNote: 'Slide 16: Mạch điều khiển từ chối ghi nếu sai điều kiện truy cập.',
+        summaryNote: 'Mạch điều khiển chặn ghi khi chưa xác thực PWD.',
       };
     }
 
@@ -194,7 +194,7 @@ export class MifareEv1Engine {
         crypto: { tone: 'warn', badge: 'KHÔNG KÝ THỬ THÁCH', headline: 'Chỉ là thẻ nhớ', detail: 'Đáp ứng tốt vé lượt, không thay thế PIV.' },
         policy: { tone: 'ok', badge: 'QUA CỔNG', headline: 'Chấp nhận vé lượt', detail: 'Quyết định nằm ở hệ thống cổng.' },
       },
-      summaryNote: 'Slide 16 & 21: Nếu chỉ cần lưu trạng thái vé, thẻ nhớ là lựa chọn phù hợp.',
+      summaryNote: 'Thẻ nhớ lưu trạng thái vé lượt.',
     };
   }
 
@@ -223,7 +223,7 @@ export class MifareEv1Engine {
         crypto: { tone: 'err', badge: 'GIỚI HẠN PHẦN CỨNG', headline: 'PWD không che bộ đếm', detail: 'Vẫn đọc/tăng được không cần mật khẩu.' },
         policy: { tone: 'warn', badge: 'CẢNH BÁO', headline: 'Không dùng làm khóa mức cao', detail: 'Cần thẻ vi xử lý nếu cần bằng chứng mật mã.' },
       },
-      summaryNote: 'Slide 16: Giới hạn của MIFARE Ultralight EV1 — bộ đếm đọc và tăng được không cần mật khẩu.',
+      summaryNote: 'Bộ đếm 24-bit tăng không cần PWD_AUTH.',
     };
   }
 }

@@ -312,8 +312,8 @@ export class EmvOnlineEngine {
                 badge: 'DUYỆT NHẦM!',
                 headline: 'Giao dịch lọt qua do lỗ hổng',
                 detail: isPinBypass
-                  ? 'Bật "Ngân hàng đối chiếu CVM" để chặn.'
-                  : 'Đổi RNG của POS sang CSPRNG để chặn.',
+                  ? 'Thiếu đối chiếu CVM giữa POS và ARQC.'
+                  : 'UN lặp lại do RNG đoán được.',
               }
             : {
                 tone: 'ok',
@@ -330,12 +330,11 @@ export class EmvOnlineEngine {
                   : 'Ngân hàng chặn giao dịch',
               detail:
                 policyDecline && arqcValid
-                  ? 'Lưu ý Slide 13: đây KHÔNG phải lỗi xác thực thẻ!'
+                  ? 'Từ chối hạn mức, ARQC vẫn hợp lệ.'
                   : 'Không chấp nhận bằng chứng.',
             },
       },
-      summaryNote:
-        'Slide 13: EMV trực tuyến dùng MAC đối xứng (ARQC/ARPC), khác hoàn toàn chữ ký số PIV.',
+      summaryNote: 'ARQC/ARPC dùng MAC đối xứng.',
     };
   }
 }

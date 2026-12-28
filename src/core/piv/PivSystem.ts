@@ -86,7 +86,7 @@ export class PivSystem {
             detail: 'Không có bằng chứng mật mã hợp lệ.',
           },
         },
-        summaryNote: 'Đọc chứng thư ≠ đọc được khóa riêng (Slide 6 & Khung 1).',
+        summaryNote: 'Khóa riêng không rời vi mạch.',
         lastCmdHex: cmdHex,
         lastResHex: respHex,
       };
@@ -148,12 +148,12 @@ export class PivSystem {
           },
           policy: {
             tone: 'warn',
-            badge: 'MỞ CỬA NHẦM!',
-            headline: 'Lỗ hổng xác thực UID',
-            detail: 'Cần chuyển sang thử thách–chữ ký số mới (PIV 9E/9A).',
+            badge: 'MỞ CỬA NHẦM',
+            headline: 'Lỗ hổng UID tĩnh',
+            detail: 'UID tĩnh bị sao chép nguyên bản.',
           },
         },
-        summaryNote: 'Slide 3: Đọc được mã định danh chưa đủ để tin thẻ.',
+        summaryNote: 'UID tĩnh không chứng minh sở hữu khóa riêng.',
         lastCmdHex: uidCmd,
         lastResHex: uidResp,
       };
@@ -174,7 +174,7 @@ export class PivSystem {
         from: 'CARD',
         to: 'TERMINAL',
         shortLabel: `Không đọc được chứng thư ${opts.keyRef}`,
-        detail: `Thẻ trả mã ${certSw} — hãy cá thể hóa thẻ trước khi xác thực.`,
+        detail: `Thẻ trả mã ${certSw} (chưa cá thể hóa).`,
         apduHex: certCmd,
         responseHex: certResp,
         statusWord: certSw,
@@ -205,7 +205,7 @@ export class PivSystem {
             detail: 'Thiếu căn cứ tin cậy.',
           },
         },
-        summaryNote: 'Không thể tạo thử thách khi chưa có chứng thư hợp lệ.',
+        summaryNote: 'Thiếu chứng thư hợp lệ.',
         lastCmdHex: certCmd,
         lastResHex: certResp,
       };
@@ -295,7 +295,7 @@ export class PivSystem {
             detail: 'Từ chối ngay từ bước ② kiểm tra chứng thư.',
           },
         },
-        summaryNote: 'Slide 10: Từ chối chứng thư và từ chối chữ ký trả lời hai câu hỏi khác nhau.',
+        summaryNote: 'Dừng tại bước kiểm tra chứng thư.',
         lastCmdHex: certCmd,
         lastResHex: certResp,
       };
@@ -347,12 +347,12 @@ export class PivSystem {
     if (swClean !== '9000') {
       const reason =
         swClean === '6982'
-          ? 'Khóa 9A (PKI-AUTH) yêu cầu xác thực PIN trước trên RAM (69 82)!'
+          ? 'Khóa 9A yêu cầu xác thực PIN trên RAM (69 82).'
           : swClean === '6983'
-          ? 'Thẻ đang bị khóa PIN (69 83) — cần mở khóa bằng PUK!'
+          ? 'Thẻ bị khóa PIN (69 83).'
           : swClean === '6985'
-          ? 'Thẻ chưa được cá thể hóa cặp khóa (69 85).'
-          : `Thẻ trả về mã lỗi ${swFormatted}.`;
+          ? 'Thẻ chưa cá thể hóa cặp khóa (69 85).'
+          : `Mã lỗi thẻ: ${swFormatted}.`;
 
       steps.push({
         stepNumber: 5,
@@ -389,7 +389,7 @@ export class PivSystem {
             headline: 'Không mở cửa',
             detail:
               opts.keyRef === '9A'
-                ? 'Hãy nhập PIN 1234 (Xác thực PIN) để mở khóa 9A.'
+                ? 'Khóa 9A yêu cầu trạng thái PIN OK trên RAM.'
                 : 'Không có bằng chứng mật mã.',
           },
         },
@@ -398,7 +398,7 @@ export class PivSystem {
         lastResHex: genAuthResp,
         challengeHex,
         hashHex,
-        summaryNote: 'Slide 12: Khóa 9A (PKI-AUTH) yêu cầu PIN trên RAM mới ký được.',
+        summaryNote: 'Khóa 9A bị chặn khi chưa xác thực PIN.',
       };
     }
 
@@ -445,8 +445,8 @@ export class PivSystem {
         ? `Replay σ cũ (ATC cũ) · 90 00`
         : `Phản hồi σ_DER (${derSigBytes.length}B) · 90 00`,
       detail: isReplay
-        ? `Kẻ tấn công ghi đè chữ ký cũ (khóa ${this.#lastCapturedKeyRef ?? opts.keyRef}) vào phản hồi! Lưu ý mã APDU vẫn là 90 00.`
-        : `Trả về 7C L1 82 L2 || σ_DER kèm SW = 90 00 (lệnh chạy xong — CHƯA phải xác thực xong!).`,
+        ? `Chữ ký cũ (khóa ${this.#lastCapturedKeyRef ?? opts.keyRef}) chèn vào phản hồi; SW = 90 00.`
+        : `7C L1 82 L2 || σ_DER · SW = 90 00.`,
       responseHex: genAuthResp,
       statusWord: '90 00',
       isWarning: isReplay || isRelay,
@@ -491,8 +491,8 @@ export class PivSystem {
     let policyHeadline = 'Cho phép vào khu vực';
     let policyDetail =
       opts.keyRef === '9A'
-        ? 'Đã xác thực thẻ + xác minh PIN chủ thẻ + kiểm tra quyền.'
-        : 'Đã xác thực thẻ 9E + tra quyền hợp lệ (lưu ý: chưa xác minh người cầm thẻ).';
+        ? 'Đạt xác thực thẻ, PIN chủ thẻ và quyền truy cập.'
+        : 'Đạt xác thực thẻ 9E và quyền (không xác minh PIN).';
 
     if (!verifyAccepted) {
       policyTone = 'err';
@@ -507,9 +507,8 @@ export class PivSystem {
     } else if (isRelay && !opts.distanceBoundEnabled) {
       policyTone = 'warn';
       policyBadge = 'BỊ LỪA RELAY!';
-      policyHeadline = `Chữ ký thật → MỞ CỬA NHẦM (${simulatedRttMs}ms)`;
-      policyDetail =
-        'Thử thách mới KHÔNG tự chống Relay! Bật "Giới hạn khoảng cách NFC" hoặc dùng khóa 9A + PIN.';
+      policyHeadline = `Mở cửa nhầm (RTT ${simulatedRttMs}ms)`;
+      policyDetail = 'Chữ ký thật từ thẻ bị chuyển tiếp qua Relay.';
     } else if (!opts.employeeAuthorized) {
       policyTone = 'err';
       policyBadge = 'TỪ CHỐI QUYỀN';
@@ -545,8 +544,8 @@ export class PivSystem {
         apdu: {
           tone: 'ok',
           badge: 'APDU 90 00',
-          headline: 'Lệnh đã chạy xong trên chip',
-          detail: 'Mã 90 00 CHỈ báo giao tiếp/thực thi APDU thành công.',
+          headline: 'Lệnh thực thi thành công',
+          detail: 'Mã trạng thái ISO 7816-4.',
         },
         crypto: verifyAccepted
           ? {
@@ -577,8 +576,7 @@ export class PivSystem {
       hashHex,
       signaturePreview: sigPreview,
       rttMs: simulatedRttMs,
-      summaryNote:
-        'Slide 12 & 19: APDU 90 00 ≠ Verify = accept ≠ xác minh người dùng ≠ cấp quyền.',
+      summaryNote: 'APDU 90 00 · Verify · Quyền được tách thành 3 tầng.',
     };
   }
 }
