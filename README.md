@@ -100,23 +100,23 @@ Mỗi lần chạy đều trả về **3 ô đánh giá tách biệt** nhằm ch
 - Khóa `9A` (PKI-AUTH): ECDSA P-256 (`extractable = false`), **yêu cầu xác thực PIN trên RAM**.
 - `PIN`: `1234` · `PUK`: `12345678` · Số lượt thử tối đa: `3/3`.
 
-**Các nút kịch bản nhanh**
+**Các nút kịch bản nhanh (theo thứ tự từ trái sang phải)**
 | Nút | Tác dụng |
 | :--- | :--- |
+| **`UID tĩnh`** | Đọc mã định danh tĩnh qua lệnh `FF CA 00 00 00` — chứng minh đầu đọc ngây thơ dễ bị chép thẻ mà không cần khóa riêng. |
 | **`9E chuẩn`** | Chạy xác thực chuẩn 8 bước với khóa `9E` (chứng thư hợp lệ, CRL đồng bộ, có quyền). Ô ③ cảnh báo vàng vì `9E` không xác minh người cầm thẻ. |
 | **`9A (PIN)`** | Chuyển sang khóa `9A` và chạy. Nếu chưa xác thực PIN sẽ trả `69 82`; đã xác thực PIN (`PIN OK` trên RAM) thì cả 3 ô xanh. |
 | **`Sai quyền`** | Thẻ hợp lệ (`VERIFY = ACCEPT`) nhưng nhân viên bị thu hồi quyền vào phòng → ô ③ đỏ **`TỪ CHỐI QUYỀN`**. |
 | **`CRL trễ 18h`** | Chứng thư đã bị CA thu hồi nhưng bản lưu CRL cục bộ chưa đồng bộ → cảnh báo **`CRL TRỄ 18H`** và **`RỦI RO CACHE 18H`**. |
-| **`UID tĩnh`** | Đọc mã định danh tĩnh qua lệnh `FF CA 00 00 00` — chứng minh đầu đọc ngây thơ dễ bị chép thẻ mà không cần khóa riêng. |
 
-**Các nút phần cứng & tấn công**
+**Các nút tấn công & phần cứng (theo thứ tự từ trái sang phải)**
 | Nút | Tác dụng |
 | :--- | :--- |
-| **`Cá thể hóa`** | Sinh lại cặp khóa ECDSA P-256 mới (`9E` & `9A`), đặt lại `PIN = 1234`, `Retry = 3/3`, `ATC = 0`, xóa chữ ký bắt được trước đó. |
-| **`Rút thẻ` / `Cắm thẻ`** | Ngắt/cấp nguồn `VCC`. Khi rút, thẻ trượt sang trái, toàn bộ **RAM** hiện **`ĐÃ XÓA (NGẮT NGUỒN)`** nhưng **EEPROM** (gồm `Retry`, trạng thái khóa, `ATC`) vẫn giữ nguyên. |
 | **`00 B0`** | Kẻ tấn công gửi lệnh đòi đọc trộm Private Key (`00 B0 00 00 00`) → thẻ từ chối với **`69 82`**. |
 | **`Replay`** | Chèn lại chữ ký cũ (hoặc chữ ký biến đổi nếu chưa có chữ ký trước) vào thử thách `m` mới → dù **`APDU 90 00`**, ô ② vẫn chặn **`VERIFY = REJECT`**. |
 | **`Relay`** | Mô phỏng chuyển tiếp NFC với độ trễ **`RTT = 185ms`**. Chữ ký thật vẫn hợp lệ! Nếu tắt `Giới hạn RTT NFC` sẽ cảnh báo **`BỊ LỪA RELAY!`**; nếu bật sẽ chặn **`CHẶN RELAY`** (`> 50ms`). |
+| **`Rút thẻ` / `Cắm thẻ`** | Ngắt/cấp nguồn `VCC`. Khi rút, thẻ trượt sang trái, toàn bộ **RAM** hiện **`ĐÃ XÓA (NGẮT NGUỒN)`** nhưng **EEPROM** (gồm `Retry`, trạng thái khóa, `ATC`) vẫn giữ nguyên. |
+| **`Cá thể hóa`** | Sinh lại cặp khóa ECDSA P-256 mới (`9E` & `9A`), đặt lại `PIN = 1234`, `Retry = 3/3`, `ATC = 0`, xóa chữ ký bắt được trước đó. |
 
 **Điều khiển thủ công trên sân khấu**
 - **Trên `Đầu đọc cửa` (cột giữa)**:
@@ -158,11 +158,11 @@ Mỗi lần chạy đều trả về **3 ô đánh giá tách biệt** nhằm ch
 - **Hai bước kiểm tra trên USIM**:
   1. Kiểm tra `XMAC == MAC`: sai sẽ dừng ngay với mã **`98 62`** (lỗi xác thực mạng).
   2. Kiểm tra cửa sổ `SEQ`: `SEQ_MS(i) < SEQ ≤ Max + Δ` và `Max - SEQ < L`. Nếu sai dù MAC đúng sẽ trả gói **`AUTS`** và báo **`YÊU CẦU RESYNC`**.
-- **Kịch bản nhanh**:
-  - **`SEQ = 103`**: Vẫn được chấp nhận dù `< 105` (vì `103 > 100` và `105 - 103 = 2 < 6`). Sau khi chấp nhận, `SEQ_MS(i)` cập nhật lên `103`.
+- **Kịch bản nhanh (theo thứ tự từ trái sang phải)**:
+  - **`Sai MAC`**: Dừng ngay ở bước kiểm tra đầu tiên (`98 62`).
   - **`SEQ = 100`**: MAC đúng nhưng bị từ chối đồng bộ (`AUTS` / `YÊU CẦU RESYNC`).
   - **`SEQ = 120`**: Vượt ngưỡng `Max + Δ = 113` (`YÊU CẦU RESYNC`).
-  - **`Sai MAC`**: Dừng ngay ở bước kiểm tra đầu tiên (`98 62`).
+  - **`SEQ = 103`**: Vẫn được chấp nhận dù `< 105` (vì `103 > 100` và `105 - 103 = 2 < 6`). Sau khi chấp nhận, `SEQ_MS(i)` cập nhật lên `103`.
 - **Điều khiển thủ công trên `Mạng nhà (AuC)` (phải)**: ô nhập `SEQ`, hai nút chọn nhanh `103` / `100`, công tắc `Sai MAC trong AUTN`, và nút **`Đặt lại SQN`** (đưa bộ số về lại `100 / 105`).
 
 > Lưu ý: Để quan sát cả 3 trường hợp với bộ số gốc, nên bấm `Sai MAC` và `SEQ = 100` trước khi bấm `SEQ = 103` (hoặc bấm **`Đặt lại SQN`** để thử lại).
@@ -174,11 +174,11 @@ Mỗi lần chạy đều trả về **3 ô đánh giá tách biệt** nhằm ch
 - **Cấu trúc hiển thị trên thẻ (trái)**:
   - **EEPROM 4-Byte Pages**: `P0` (`UID 0–3`), `P1` (`UID 4–6`), `P4` (`Mã vé`), `P5` (`Trạng thái`: `00 00 00 01` = CHƯA DÙNG, `00 00 00 00` = ĐÃ DÙNG).
   - **Counter 24-bit**: `CNT0` (khởi tạo `0`).
-- **Kịch bản nhanh**:
-  - **`Phát hành vé`**: Ghi lại `P5 = 00 00 00 01` (vé mới sẵn sàng).
-  - **`Quét có PWD`**: Gửi `PWD_AUTH (2026)` rồi ghi `P5 = 00 00 00 00` → **`QUA CỔNG`**. Bấm nút **`Quét vé`** lần nữa sẽ bị **`TỪ CHỐI`** (vé đã dùng).
+- **Kịch bản nhanh (theo thứ tự từ trái sang phải)**:
   - **`Thiếu PWD`**: Thử ghi `P5` không có `PWD_AUTH` → mạch logic cố định trả **`NAK (04)`**.
+  - **`Quét có PWD`**: Gửi `PWD_AUTH (2026)` rồi ghi `P5 = 00 00 00 00` → **`QUA CỔNG`**. Bấm nút **`Quét vé`** lần nữa sẽ bị **`TỪ CHỐI`** (vé đã dùng).
   - **`Counter mở`**: Gửi `A5 00 01 00 00` không cần mật khẩu → **`CNT0` vẫn tăng lên** (chứng minh giới hạn phần cứng).
+  - **`Phát hành vé`**: Ghi lại `P5 = 00 00 00 01` (vé mới sẵn sàng).
 - **Điều khiển thủ công**: công tắc `PWD_AUTH (2026)` và nút `Tăng Counter` ở cột giữa; nút `Phát hành vé mới` ở cột phải; nút `Quét vé` ở thanh trên.
 
 ---

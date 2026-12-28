@@ -25,11 +25,11 @@ import { ApduByteInspectorDrawer } from './components/ApduByteInspectorDrawer';
 import { ComparisonMatrixDrawer } from './components/ComparisonMatrixDrawer';
 
 const PIV_PRESETS: PresetItem[] = [
+  { id: 'piv-uid', label: 'UID tĩnh', tone: 'danger' },
   { id: 'piv-9e-ok', label: '9E chuẩn' },
   { id: 'piv-9a-pin', label: '9A (PIN)' },
   { id: 'piv-no-acl', label: 'Sai quyền', tone: 'warn' },
   { id: 'piv-crl-18h', label: 'CRL trễ 18h', tone: 'warn' },
-  { id: 'piv-uid', label: 'UID tĩnh', tone: 'danger' },
 ];
 
 const EMV_PRESETS: PresetItem[] = [
@@ -40,17 +40,17 @@ const EMV_PRESETS: PresetItem[] = [
 ];
 
 const AKA_PRESETS: PresetItem[] = [
-  { id: 'aka-103', label: 'SEQ = 103' },
+  { id: 'aka-badmac', label: 'Sai MAC', tone: 'danger' },
   { id: 'aka-100', label: 'SEQ = 100', tone: 'warn' },
   { id: 'aka-120', label: 'SEQ = 120', tone: 'warn' },
-  { id: 'aka-badmac', label: 'Sai MAC', tone: 'danger' },
+  { id: 'aka-103', label: 'SEQ = 103' },
 ];
 
 const MIFARE_PRESETS: PresetItem[] = [
-  { id: 'mf-issue', label: 'Phát hành vé' },
-  { id: 'mf-tap-ok', label: 'Quét có PWD' },
   { id: 'mf-tap-nopwd', label: 'Thiếu PWD', tone: 'warn' },
+  { id: 'mf-tap-ok', label: 'Quét có PWD' },
   { id: 'mf-cnt', label: 'Counter mở', tone: 'danger' },
+  { id: 'mf-issue', label: 'Phát hành vé' },
 ];
 
 export function App() {

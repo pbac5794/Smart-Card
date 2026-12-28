@@ -70,26 +70,6 @@ export function ScenarioPresetBar({
           <>
             <button
               type="button"
-              className="mini-action"
-              data-testid="btn-personalize"
-              disabled={isBusy}
-              onClick={onPersonalize}
-            >
-              <KeyRound size={15} />
-              <span>Cá thể hóa</span>
-            </button>
-            <button
-              type="button"
-              className="mini-action"
-              data-testid="btn-toggle-card"
-              disabled={isBusy}
-              onClick={onToggleCard}
-            >
-              {isCardInserted ? <Unplug size={15} /> : <PlugZap size={15} />}
-              <span>{isCardInserted ? 'Rút thẻ' : 'Cắm thẻ'}</span>
-            </button>
-            <button
-              type="button"
               className="mini-action danger"
               data-testid="btn-attack-read-key"
               disabled={isBusy || !isCardInserted}
@@ -118,6 +98,26 @@ export function ScenarioPresetBar({
             >
               <Radio size={15} />
               <span>Relay</span>
+            </button>
+            <button
+              type="button"
+              className="mini-action"
+              data-testid="btn-toggle-card"
+              disabled={isBusy}
+              onClick={onToggleCard}
+            >
+              {isCardInserted ? <Unplug size={15} /> : <PlugZap size={15} />}
+              <span>{isCardInserted ? 'Rút thẻ' : 'Cắm thẻ'}</span>
+            </button>
+            <button
+              type="button"
+              className="mini-action"
+              data-testid="btn-personalize"
+              disabled={isBusy}
+              onClick={onPersonalize}
+            >
+              <KeyRound size={15} />
+              <span>Cá thể hóa</span>
             </button>
           </>
         )}
